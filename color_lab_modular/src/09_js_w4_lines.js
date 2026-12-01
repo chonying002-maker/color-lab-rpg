@@ -1,0 +1,52 @@
+/* W4 */
+const sp=(()=>{let d='';for(let t=0;t<12.6;t+=.3){const r=2+t*1.9;d+=(d?'L':'M')+(50+r*Math.cos(t)).toFixed(1)+' '+(30+r*Math.sin(t)).toFixed(1)}return d})();
+const L=[['v','เส้นตรงแนวตั้ง','ตั้งตรง สูง มั่นคง','M50 5V55'],['h','เส้นตรงแนวนอน','ราบเรียบ สงบ นิ่ง','M8 30H92'],['d','เส้นตรงแนวเฉียง','เคลื่อนไหว มีพลัง','M10 52L90 8'],['z','ซิกแซก / ฟันปลา','หักมุมสลับขึ้นลง ตื่นเต้น','M8 45L28 12L48 45L68 12L90 45'],['p','เส้นประ','ขาดเป็นช่วงสั้นๆ เว้นระยะเท่ากัน (วาดหลายขีด)','M8 30h12M30 30h12M52 30h12M74 30h12'],['c','เส้นโค้ง / โค้งกระจาย','โค้งนุ่มนวล','M10 52A40 40 0 0 1 90 52'],['w','เส้นคด / คลื่น','คดไปมา ลื่นไหลเหมือนคลื่น','M5 30C20 5 30 5 45 30S70 55 95 30'],['s','โค้งก้นหอย','ม้วนเข้าหาจุดศูนย์กลาง',sp],['f','เส้นโค้งอิสระ','โค้งไม่มีกฎ แสดงตัวตน','M8 40C20 10 30 55 45 25S70 10 60 45S85 50 92 15']];
+const ORD=['v','z','w','h','p','c','d','s','f'];
+const rg=(a,b,n)=>Array.from({length:n},(_,i)=>a+(b-a)*i/(n-1));
+const spi=(cx,cy,R)=>{let d='';for(let t=0;t<19;t+=.35){const r=R*t/19;d+=(d?'L':'M')+(cx+r*Math.cos(t)).toFixed(1)+' '+(cy+r*Math.sin(t)).toFixed(1)}return d};
+const GW=640,GH=400,GC={};
+const dashSeg=(x1,y1,x2,y2,d=14,g=10)=>{const L=Math.hypot(x2-x1,y2-y1);if(L<4)return'';const ux=(x2-x1)/L,uy=(y2-y1)/L;let o='';for(let t=0;t<L-2;t+=d+g){const e=Math.min(t+d,L);o+=`M${(x1+ux*t).toFixed(1)} ${(y1+uy*t).toFixed(1)}L${(x1+ux*e).toFixed(1)} ${(y1+uy*e).toFixed(1)}`}return o};
+const diagD=(x0,y0,x1,y1,sl,gap)=>{let o='';if(sl>0){for(let c=x0+y0;c<=x1+y1;c+=gap){const ax=Math.max(x0,c-y1),bx=Math.min(x1,c-y0);if(bx>ax)o+=dashSeg(ax,c-ax,bx,c-bx)}}else{for(let c=x0-y1;c<=x1-y0;c+=gap){const ax=Math.max(x0,c+y0),bx=Math.min(x1,c+y1);if(bx>ax)o+=dashSeg(ax,ax-c,bx,bx-c)}}return o};
+const spir=(cx,cy,R,sp)=>{let o='';const k=sp/6.2832;for(let t=0;t*k<R;t+=.2){const r=3+t*k;o+=(t?'L':'M')+(cx+r*Math.cos(t)).toFixed(1)+' '+(cy+r*Math.sin(t)).toFixed(1)}return o};
+function gd(k){if(GC[k])return GC[k];let o='';
+if(k=='v')for(let x=24;x<GW;x+=26)o+=`M${x} 16V${GH-16}`;
+if(k=='h')for(let y=22;y<GH;y+=28)o+=`M16 ${y}H${GW-16}`;
+if(k=='p'){for(let x=22;x<210;x+=24)o+=dashSeg(x,14,x,GH-14);for(let y=22;y<GH-8;y+=26)o+=dashSeg(226,y,416,y);o+=diagD(432,14,626,196,1,28)+diagD(432,204,626,386,-1,28)}
+if(k=='d'){const QW=GW/2,QH=GH/2;for(let c=20;c<QW+QH;c+=30){const x1=c<=QH?0:c-QH,y1=c<=QH?c:QH,x2=c<=QW?c:QW,y2=c<=QW?0:c-QW;[[0,0],[1,0],[0,1],[1,1]].forEach(([fx,fy])=>{const X=x=>fx?GW-x:x,Y=y=>fy?GH-y:y;o+=`M${X(x1)} ${Y(y1)}L${X(x2)} ${Y(y2)}`})}}
+if(k=='z'){[[28,8,12],[66,13,19],[118,24,30],[168,10,15]].forEach(([y,A,st])=>{o+=`M12 ${y}`;for(let i=0,x=12+st;x<=628;i++,x+=st)o+=`L${x} ${y+(i%2?A:-A)}`});[[34,12,18],[84,16,24],[136,10,14],[190,20,30],[246,12,18]].forEach(([x,A,st])=>{o+=`M${x} 206`;for(let i=0,y=206+st;y<=386;i++,y+=st)o+=`L${x+(i%2?A:-A)} ${y}`});for(let d=-150;d<=150;d+=46){let pn=0;for(let i=0,sx=-230;sx<=230;i++,sx+=20){const q=d+(i%2?12:-12),X=479+.7071*sx+.7071*q,Y=295-.7071*sx+.7071*q;if(X>=330&&X<=628&&Y>=204&&Y<=388){o+=(pn?'L':'M')+X.toFixed(1)+' '+Y.toFixed(1);pn=1}else pn=0}}}
+if(k=='w')[[34,12,100],[82,12,230],[160,40,230],[232,11,70],[287,24,84],[341,6,190],[376,6,84]].forEach(([y,A,l],i)=>{for(let x=12;x<=628;x+=3)o+=(x==12?'M':'L')+x+' '+(y+A*Math.sin((x-12)/l*6.2832+i*.9)).toFixed(1)});
+if(k=='c'){const ar=(cx,cy,r)=>`M${cx-r} ${cy}A${r} ${r} 0 0 1 ${cx+r} ${cy}`;[30,58,86,114,142].forEach(r=>o+=ar(160,175,r));[[76,340],[244,340]].forEach(([cx,cy])=>[26,48,70].forEach(r=>o+=ar(cx,cy,r)));[30,60,90,120].forEach(r=>o+=ar(160,385,r));
+for(let i=0;i<8;i++){const rx=40+i*14.5,ry=60+i*40;o+=`M${335+rx} 386A${rx} ${ry} 0 0 0 335 ${386-ry}M${635-rx} 386A${rx} ${ry} 0 0 1 635 ${386-ry}`}}
+if(k=='s'){o+=spir(320,200,188,17);[[62,62,48],[58,190,42],[62,324,50],[578,62,48],[582,190,42],[578,324,50]].forEach(([x,y,r])=>o+=spir(x,y,r,11))}
+if(k=='f')for(const j of [0,1,2])for(let t=0;t<36;t+=.03){const u=t+j*13,X=320+350*(.5*Math.sin(1.9*u)+.3*Math.sin(3.1*u+1)+.2*Math.sin(5.3*u+2)),Y=200+215*(.5*Math.sin(2.3*u+.5)+.3*Math.sin(3.7*u+1.3)+.2*Math.sin(6.1*u));o+=(t?'L':'M')+Math.max(14,Math.min(626,X)).toFixed(1)+' '+Math.max(14,Math.min(386,Y)).toFixed(1)}
+return GC[k]=o}
+const pat=k=>`<svg viewBox="0 0 640 400"><path d="${gd(k)}" fill="none" stroke="#222" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const plen=p=>{let l=0;for(let i=1;i<p.length;i++)l+=Math.hypot(p[i].x-p[i-1].x,p[i].y-p[i-1].y);return l},dashed=T=>{const d=T.filter(t=>{const l=plen(t);return l>8&&l<110});return d.length>=3&&d.length>=T.length*.7};
+const LN=Object.fromEntries(L.map(l=>[l[0],l]));S.lines=S.lines.filter(k=>LN[k]);
+function osc(P){const dx=P[P.length-1].x-P[0].x,dy=P[P.length-1].y-P[0].y,CL=Math.hypot(dx,dy)||1,ux=dx/CL,uy=dy/CL,m=P.map(p=>(p.x-P[0].x)*ux+(p.y-P[0].y)*uy),o=P.map(p=>-(p.x-P[0].x)*uy+(p.y-P[0].y)*ux),sg=1;let fw=0;for(let i=1;i<m.length;i++)if((m[i]-m[i-1])*sg>=-1)fw++;if(fw/(m.length-1)<.92)return null;
+const so=o.map((_,i)=>{let s=0,n=0;for(let j=Math.max(0,i-2);j<=Math.min(o.length-1,i+2);j++){s+=o[j];n++}return s/n}),ex=[];let dir=0,c=0;
+for(let i=1;i<so.length;i++){if(dir==0){if(so[i]>so[c]+6){dir=1;c=i}else if(so[i]<so[c]-6){dir=-1;c=i}}else if(dir==1){if(so[i]>so[c])c=i;else if(so[c]-so[i]>6){ex.push(c);dir=-1;c=i}}else{if(so[i]<so[c])c=i;else if(so[i]-so[c]>6){ex.push(c);dir=1;c=i}}}
+if(ex.length<3)return null;const cum=[0];for(let i=1;i<P.length;i++)cum.push(cum[i-1]+Math.hypot(P[i].x-P[i-1].x,P[i].y-P[i-1].y));const sp=[],am=[],stt=[];
+for(let i=1;i<ex.length;i++){const u=ex[i-1],v=ex[i];sp.push(Math.abs(m[v]-m[u]));am.push(Math.abs(so[v]-so[u]));stt.push(Math.hypot(P[v].x-P[u].x,P[v].y-P[u].y)/Math.max(1,cum[v]-cum[u]))}
+const cv=a=>{const mu=a.reduce((x,y)=>x+y,0)/a.length;return Math.sqrt(a.reduce((x,y)=>x+(y-mu)*(y-mu),0)/a.length)/Math.max(1,mu)};if(cv(sp)>.6||cv(am)>.65)return null;return stt.reduce((x,y)=>x+y,0)/stt.length>=.97?'z':'w'}
+function cls(pts){const n=pts.length;if(n<4)return null;let len=0;for(let i=1;i<n;i++)len+=Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y);if(len<40)return null;const a=pts[0],b=pts[n-1],st=Math.hypot(b.x-a.x,b.y-a.y)/len,dx=Math.abs(b.x-a.x),dy=Math.abs(b.y-a.y),q=[pts[0]];for(const p of pts){const l=q[q.length-1];if(Math.hypot(p.x-l.x,p.y-l.y)>=16)q.push(p)}const t=[];for(let i=2;i<q.length;i++){let d=Math.atan2(q[i].y-q[i-1].y,q[i].x-q[i-1].x)-Math.atan2(q[i-1].y-q[i-2].y,q[i-1].x-q[i-2].x);t.push(Math.atan2(Math.sin(d),Math.cos(d)))}
+const tot=t.reduce((x,v)=>x+v,0),ab=t.reduce((x,v)=>x+Math.abs(v),0)||1,sh=t.filter(v=>Math.abs(v)>1).length;const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y),bw=Math.max(...xs)-Math.min(...xs),bh=Math.max(...ys)-Math.min(...ys),asp=Math.max(bw,bh)/Math.max(1,Math.min(bw,bh));if(Math.abs(tot)>6.3&&Math.abs(tot)/ab>.7&&asp<3)return's';const o=osc(pts);if(o)return o;
+if(st>.88){const ch=Math.hypot(b.x-a.x,b.y-a.y)||1;let md=0;for(const p of pts)md=Math.max(md,Math.abs((b.x-a.x)*(a.y-p.y)-(a.x-p.x)*(b.y-a.y))/ch);if(md/len>.05)return'c';return dx>3*dy?'h':dy>3*dx?'v':'d'}
+const sg=t.filter(v=>Math.abs(v)>1).map(Math.sign),alt=sg.filter((v,i)=>i&&v!==sg[i-1]).length;if(sh>=2)return alt>=(sg.length-1)*.75?'z':'f';let fl=0,la=0;for(const v of t)if(Math.abs(v)>.12){const s2=Math.sign(v);if(la&&s2!==la)fl++;la=s2}if(fl>=2)return'w';return st>.3&&sh<2?'c':'f'}
+function draw(cv,onEnd,style){const x=cv.getContext('2d');let cur=null;const pt=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*cv.width/r.width,y:(e.clientY-r.top)*cv.height/r.height}};
+cv.onpointerdown=e=>{try{cv.setPointerCapture(e.pointerId)}catch(_){}cur=[pt(e)];cv.cur=cur};cv.onpointermove=e=>{if(!cur)return;const p=pt(e),l=cur[cur.length-1];if(style(x)===false)return;x.beginPath();x.moveTo(l.x,l.y);x.lineTo(p.x,p.y);x.stroke();cur.push(p)};
+const up=()=>{if(cur){const c=cur;cur=null;onEnd(c)}};cv.onpointerup=up;cv.onpointercancel=up}
+let T4='h',ST4=[],C4=null,iv=null;
+const c4=$('#cv4');draw(c4,s=>{ST4.push(s)},x=>{x.strokeStyle='#2D3436';x.lineWidth=5;x.lineCap=x.lineJoin='round'});
+function r4(){$('#ll').innerHTML=ORD.map(k=>`<button class="lc ${T4==k?'on':''}" data-t="${k}">${pat(k)}<b>${S.lines.includes(k)?'✅ ':''}${LN[k][1]}</b></button>`).join('');$('#gd').innerHTML=C4?'':`<path d="${gd(T4)}" fill="none" stroke="#b9b3a3" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;$('#t4').textContent=C4?'⏱️ ท้าทาย: วาด '+LN[C4.t][1]:'โหมดฝึก: วาดซ้ำตามลายให้เต็มช่อง — '+LN[T4][1]+' · '+LN[T4][2]}
+function clr4(){c4.getContext('2d').clearRect(0,0,640,400);ST4=[]}
+R.w4=()=>{r4();if(!$('#m4').textContent)$('#m4').textContent='เลือกเส้นจากรายการ วาดตามเส้นประ แล้วกดตรวจ'};
+$('#ll').onclick=e=>{const b=e.target.closest('.lc');if(b){T4=b.dataset.t;stopC();clr4();r4()}};
+function stopC(){clearInterval(iv);C4=null;$('#tm').textContent=''}
+function ev4(){const t=C4?C4.t:T4;let ok,msg,sc;
+if(C4){const lg=ST4.slice().sort((a,b)=>b.length-a.length)[0],got=dashed(ST4)?'p':lg?cls(lg):null;if(!got){$('#m4').textContent='ยังไม่พบเส้น ลองวาดให้ยาวขึ้นอีกนิด';return}ok=got==t||('zw'.includes(got)&&'zw'.includes(t));const rem=Math.max(0,10-(Date.now()-C4.t0)/1000);sc=ok?Math.round(70+rem*3):15;msg=ok?`✅ ถูกต้อง! ตรวจพบ "${LN[got][1]}" คะแนน ${sc} (เหลือ ${rem.toFixed(1)} วิ)`:`ตรวจพบเหมือน "${LN[got][1]}" แต่โจทย์คือ "${LN[t][1]}" (ได้ 15 คะแนน)`;if(ok)S.chal++;stopC()}
+else{let tot,hit;if(t=='p'){tot=ST4.length;hit=dashed(ST4)?ST4.filter(s=>plen(s)>8&&plen(s)<110).length:0}else{const cl=ST4.map(s=>cls(s)).filter(Boolean);tot=cl.length;hit=cl.filter(k=>t=='f'?'fcwsz'.includes(k):('zw'.includes(t)&&'zw'.includes(k))||(t=='s'&&k=='c')||k==t).length}
+if(tot<3){$('#m4').textContent='วาดซ้ำให้เต็มช่องอย่างน้อย 3 เส้น แล้วกดตรวจอีกครั้ง';return}sc=Math.round(hit/tot*100);ok=sc>=60;msg=`${ok?'✅ ผ่าน!':'ลองอีกครั้ง'} ถูก ${hit} จาก ${tot} เส้น (${sc}%)${ok?'':' — วาดให้สม่ำเสมอและตรงลายมากขึ้น'}`}
+if(ok){const nw=!S.lines.includes(t);if(nw)S.lines.push(t);gain(nw?Math.max(10,Math.round(sc/2)):2,C4?5:2,'เส้น'+LN[t][1]);confetti()}$('#m4').textContent=msg;npc(ok?'celebrate':'cheer',msg,8000);r4()}
+$('#ck4').onclick=ev4;$('#cl4').onclick=()=>{clr4();$('#m4').textContent='ล้างแล้ว วาดใหม่ได้เลย'};
+$('#ch4').onclick=()=>{stopC();clr4();C4={t:L[Math.random()*9|0][0],t0:Date.now()};r4();$('#m4').textContent='เริ่ม! วาดให้เสร็จแล้วกด “ตรวจเส้น” ก่อนหมดเวลา';iv=setInterval(()=>{const r=10-(Date.now()-C4.t0)/1000;if(r<=0){ev4();if(C4){stopC();r4()}}else $('#tm').textContent=r.toFixed(1)+' วิ'},100)};
