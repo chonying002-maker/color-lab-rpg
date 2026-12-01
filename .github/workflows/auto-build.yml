@@ -1,0 +1,36 @@
+name: Auto Build Color Lab
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'color_lab_modular/src/**'
+      - 'color_lab_modular/data/**'
+      - 'color_lab_modular/manifest.txt'
+      - 'color_lab_modular/build.py'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: ดึงโค้ดล่าสุด
+        uses: actions/checkout@v4
+
+      - name: ติดตั้ง Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: ประกอบไฟล์เว็บด้วย build.py
+        run: python color_lab_modular/build.py
+
+      - name: บันทึกไฟล์ color-lab.html ที่ประกอบเสร็จแล้วกลับเข้า Repo
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+          git add color_lab_modular/color-lab.html
+          git commit -m "Auto-build color-lab.html" || exit 0
+          git push
