@@ -167,7 +167,7 @@ $('#hud').onclick=()=>location.hash='me';
 const R={};let curP='home';function show(id){if(!PG.some(p=>p[0]==id))id='home';$$('.pg').forEach(s=>s.classList.toggle('on',s.id==id));$$('.nb').forEach(b=>b.classList.toggle('on',b.dataset.p==id));curP=id;R[id]&&R[id]();npcPage(id)}
 addEventListener('hashchange',()=>show(location.hash.slice(1)));
 function fit(){const s=Math.min(innerWidth/1280,innerHeight/720);$('#stage').style.transform=`translate(${(innerWidth-1280*s)/2}px,${(innerHeight-720*s)/2}px) scale(${s})`}addEventListener('resize',fit);
-/* HOME — RPG Game Login Screen */
+/* HOME — RPG Game Login Screen (Bilingual TH/EN) */
 const DM=[
   ['ผสมสีส้มจากแดง + เหลือง','w1'],
   ['สร้าง Tint ของสีแดง','w2'],
@@ -192,6 +192,8 @@ R.home = () => {
   const hd = $('.hd');
   if(hd) hd.style.display = 'none';
 
+  const isEn = (typeof LANG !== 'undefined' && LANG === 'en');
+
   if(!$('#login-rpg-style')){
     const st = document.createElement('style');
     st.id = 'login-rpg-style';
@@ -207,6 +209,34 @@ R.home = () => {
         box-shadow: 0 16px 40px rgba(0,0,0,.35);
         overflow: hidden;
         position: absolute;
+      }
+      #home .lg-lang-bar {
+        position: absolute;
+        top: 20px;
+        right: 24px;
+        z-index: 10;
+        display: flex;
+        gap: 6px;
+        background: rgba(15, 23, 42, 0.75);
+        padding: 5px;
+        border-radius: 999px;
+        border: 1.5px solid rgba(255,255,255,0.25);
+        backdrop-filter: blur(6px);
+      }
+      #home .lg-lang-btn {
+        border: 0;
+        border-radius: 999px;
+        padding: 6px 14px;
+        font: 700 13px Prompt, sans-serif;
+        cursor: pointer;
+        background: transparent;
+        color: #cbd5e1;
+        transition: all .2s;
+      }
+      #home .lg-lang-btn.on {
+        background: var(--y);
+        color: #1e1b18;
+        box-shadow: 0 2px 8px rgba(255,217,61,.4);
       }
       #home .lg-orbs i {
         position: absolute; border-radius: 50%; filter: blur(40px); opacity: .38; pointer-events: none;
@@ -287,54 +317,73 @@ R.home = () => {
     document.head.append(st);
   }
 
-  // ดึงข้อมูลเดิมหากเคยกรอกไว้แล้ว (แยกชื่อ กับ ชั้น/เลขที่)
+  // ดึงข้อมูลเดิมหากเคยกรอกไว้แล้ว
   const rawName = (S.name && S.name !== 'นักทดลองสี') ? S.name : '';
-  const match = rawName.match(/^(.*?)\s*\((.*?)\s+เลขที่\s*(.*?)\)$/);
+  const match = rawName.match(/^(.*?)\s*\((.*?)\s+(?:เลขที่|No\.)\s*(.*?)\)$/);
   const initNick = match ? match[1] : rawName;
-  const initClass = match ? match[2] : 'ม.1/1';
+  const initClass = match ? match[2] : (isEn ? 'Grade 7/1' : 'ม.1/1');
   const initNo = match ? match[3] : '';
 
   const pg = $('#home');
   pg.innerHTML = `
+    <div class="lg-lang-bar" title="เปลี่ยนภาษา / Switch Language">
+      <button class="lg-lang-btn ${!isEn ? 'on' : ''}" id="btn-th">🇹🇭 ไทย</button>
+      <button class="lg-lang-btn ${isEn ? 'on' : ''}" id="btn-en">🇬🇧 EN</button>
+    </div>
+
     <div class="lg-orbs">
       <i style="width:260px;height:260px;background:var(--r);top:-40px;left:8%"></i>
       <i style="width:300px;height:300px;background:var(--b);bottom:-60px;right:10%"></i>
       <i style="width:220px;height:220px;background:var(--p);top:35%;left:42%"></i>
     </div>
+
     <div class="lg-wrap">
       <div class="lg-left">
-        <div class="lg-badge">🎨 วิชาทัศนศิลป์ · ระดับชั้นมัธยมศึกษาปีที่ 1</div>
+        <div class="lg-badge">${isEn ? '🎨 Visual Arts · Grade 7 (M.1)' : '🎨 วิชาทัศนศิลป์ · ระดับชั้นมัธยมศึกษาปีที่ 1'}</div>
         <div class="lg-title">CHROMA QUEST</div>
-        <div class="lg-sub">การผจญภัยในโลกแห่งสี เส้น และองค์ประกอบศิลป์</div>
-        <img src="${CATS.teach}" alt="ผู้ช่วยนักผจญภัย" class="lg-char" draggable="false">
+        <div class="lg-sub">${isEn ? 'Adventure in Color, Line & Composition' : 'การผจญภัยในโลกแห่งสี เส้น และองค์ประกอบศิลป์'}</div>
+        <img src="${CATS.teach}" alt="Helper Avatar" class="lg-char" draggable="false">
       </div>
 
       <div class="lg-card">
-        <h2>⚔️ ลงทะเบียนนักผจญภัย</h2>
-        <p class="sm" style="color:#64748b">กรอกข้อมูลของนักเรียนเพื่อบันทึกความคืบหน้าและคะแนนเควสต์</p>
+        <h2>${isEn ? '⚔️ Adventurer Login' : '⚔️ ลงทะเบียนนักผจญภัย'}</h2>
+        <p class="sm" style="color:#64748b">${isEn ? 'Enter your details to save your quest progress and XP.' : 'กรอกข้อมูลของนักเรียนเพื่อบันทึกความคืบหน้าและคะแนนเควสต์'}</p>
 
         <div class="lg-field">
-          <label>ชื่อเล่น หรือ ชื่อ-นามสกุล</label>
-          <input type="text" id="lg-name" placeholder="เช่น น้องมินท์ / ด.ช.ธนกร" value="${esc(initNick)}" maxlength="24">
+          <label>${isEn ? 'Nickname or Full Name' : 'ชื่อเล่น หรือ ชื่อ-นามสกุล'}</label>
+          <input type="text" id="lg-name" placeholder="${isEn ? 'e.g. Alex / Mint' : 'เช่น น้องมินท์ / ด.ช.ธนกร'}" value="${esc(initNick)}" maxlength="24">
         </div>
 
         <div class="lg-row">
           <div class="lg-field" style="flex:1.2">
-            <label>ชั้นเรียน</label>
-            <input type="text" id="lg-class" placeholder="เช่น ม.1/1" value="${esc(initClass)}" maxlength="10">
+            <label>${isEn ? 'Class / Room' : 'ชั้นเรียน'}</label>
+            <input type="text" id="lg-class" placeholder="${isEn ? 'e.g. G.7/1' : 'เช่น ม.1/1'}" value="${esc(initClass)}" maxlength="12">
           </div>
           <div class="lg-field" style="flex:0.8">
-            <label>เลขที่</label>
-            <input type="text" id="lg-no" placeholder="เช่น 12" value="${esc(initNo)}" maxlength="4">
+            <label>${isEn ? 'No.' : 'เลขที่'}</label>
+            <input type="text" id="lg-no" placeholder="${isEn ? 'e.g. 12' : 'เช่น 12'}" value="${esc(initNo)}" maxlength="4">
           </div>
         </div>
 
-        <button class="lg-btn" id="lg-submit">▶ เข้าสู่แผนที่ภารกิจ</button>
+        <button class="lg-btn" id="lg-submit">${isEn ? '▶ Enter Quest Map' : '▶ เข้าสู่แผนที่ภารกิจ'}</button>
 
-        ${S.xp > 0 ? `<div class="lg-saved">✨ พบข้อมูลเซฟเดิม: <b>Lv.${lvl()}</b> (${S.xp} XP) · กดเข้าเกมเพื่อลุยต่อได้เลย!</div>` : ''}
+        ${S.xp > 0 ? `<div class="lg-saved">${isEn ? `✨ Saved data found: <b>Lv.${lvl()}</b> (${S.xp} XP) · Ready to continue!` : `✨ พบข้อมูลเซฟเดิม: <b>Lv.${lvl()}</b> (${S.xp} XP) · กดเข้าเกมเพื่อลุยต่อได้เลย!`}</div>` : ''}
       </div>
     </div>
   `;
+
+  // ปุ่มสลับภาษา TH / EN
+  const switchLang = (lang) => {
+    if(typeof setLang === 'function'){
+      setLang(lang);
+    } else {
+      window.LANG = lang;
+      localStorage.setItem('cl_lang', lang);
+    }
+    R.home();
+  };
+  $('#btn-th').onclick = () => switchLang('th');
+  $('#btn-en').onclick = () => switchLang('en');
 
   const doLogin = () => {
     const nick = $('#lg-name').value.trim();
@@ -344,21 +393,20 @@ R.home = () => {
     if(!nick){
       $('#lg-name').focus();
       $('#lg-name').style.borderColor = 'var(--r)';
-      toast('กรุณากรอกชื่อนักผจญภัยก่อนเข้าเกมนะ!');
+      toast(isEn ? 'Please enter your name before starting!' : 'กรุณากรอกชื่อนักผจญภัยก่อนเข้าเกมนะ!');
       return;
     }
 
-    // รวมชื่อ + ชั้น + เลขที่ เพื่อแสดงบนแถบสถานะและใบประกาศเกียรติยศ
     let fullName = nick;
     if(cls || no){
-      fullName += ` (${cls}${no ? ' เลขที่ ' + no : ''})`;
+      const noLabel = isEn ? 'No.' : 'เลขที่';
+      fullName += ` (${cls}${no ? ' ' + noLabel + ' ' + no : ''})`;
     }
 
     S.name = fullName;
     save();
     if(typeof updHUD === 'function') updHUD();
 
-    // แสดงแถบเมนูด้านบนกลับมา แล้วพาเข้าหน้าแผนที่ทันที
     if($('.hd')) $('.hd').style.display = 'flex';
     location.hash = 'map';
   };
